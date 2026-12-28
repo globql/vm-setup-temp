@@ -59,3 +59,13 @@ sudo install -d -m 0755 /run/sshd && sudo /usr/sbin/sshd -t && cfg=$(sudo /usr/s
 ```
 
 If the result is active, notify the operator to verify strict host-key remoting. If it reports STOP or another error, return the displayed output. No reboot is needed.
+
+## SSH diagnosis if the operator still cannot connect
+
+This read-only command prints the current service state, the existing effective listen restrictions, listening ports, and the most recent service log entries. Run inside the same confirmed Ubuntu guest and send the output to the operator. Do not change or reinstall SSH.
+
+```bash
+systemctl is-active ssh.service; sudo /usr/sbin/sshd -t; sudo /usr/sbin/sshd -T | grep -E '^(listenaddress|allowusers) '; sudo ss -lnt '( sport = :22 )'; sudo journalctl -b -u ssh.service -n 8 --no-pager
+```
+
+If no service log entries are available, notify the operator. No reboot or configuration changes are required.
