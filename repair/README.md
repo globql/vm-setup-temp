@@ -29,3 +29,13 @@ ip -br link
 ip -br -4 address
 nmcli device status
 ```
+
+## Retry without prompts (confirmed private interface)
+
+If the operator has confirmed that the intended private adapter is eth1, use this shorter command instead of the interactive retry. Replace only the final IPV4/PREFIX placeholder with the address supplied by the operator before running. It automatically reads the full adapter MAC; no MAC typing or interactive input is needed. The downloaded script must already exist at /tmp/n.sh.
+
+```bash
+sudo bash /tmp/n.sh "$(cat /sys/class/net/eth1/address)" IPV4/PREFIX
+```
+
+Only use this when the operator has verified the actual VM and the private adapter. Do not use it for a default-route interface. No reboot is required.
