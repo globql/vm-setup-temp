@@ -1,0 +1,13 @@
+# Ubuntu private network recovery
+
+Use only inside the intended existing Ubuntu guest, through its Hyper-V console. NetworkManager and curl must already be available. Obtain the private adapter MAC and IPv4/prefix from the local network register.
+
+## One-line command
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/globql/vm-setup-temp/main/repair/net.sh -o /tmp/n.sh && sudo bash /tmp/n.sh PRIVATE_MAC IPV4/PREFIX
+```
+
+Replace both uppercase placeholders with the intended guest values. Do not run on the host or a different guest. The script checks the adapter identity, refuses a default-route adapter, and configures only the dedicated persistent private profile. No gateway, DNS, hostname, SSH keys, firewall, WAN, or GE MCP configuration is changed. It may start an already-enabled inactive SSH service only when its existing configuration listens exclusively on the recovered private address.
+
+No reboot is required. If it reports STOP or another failure, report the console output to the operator; do not bypass the checks. The operator verifies strict host-key SSH access afterward. Never commit credentials or machine-specific addresses to this public repository.
