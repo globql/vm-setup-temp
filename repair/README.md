@@ -11,3 +11,21 @@ curl -fsSL https://raw.githubusercontent.com/globql/vm-setup-temp/main/repair/ne
 Replace both uppercase placeholders with the intended guest values. Do not run on the host or a different guest. The script checks the adapter identity, refuses a default-route adapter, and configures only the dedicated persistent private profile. No gateway, DNS, hostname, SSH keys, firewall, WAN, or GE MCP configuration is changed. It may start an already-enabled inactive SSH service only when its existing configuration listens exclusively on the recovered private address.
 
 No reboot is required. If it reports STOP or another failure, report the console output to the operator; do not bypass the checks. The operator verifies strict host-key SSH access afterward. Never commit credentials or machine-specific addresses to this public repository.
+
+## Retry if the MAC address is rejected
+
+If the initial run prints "Invalid MAC address", no network settings were changed. Use the following copy-ready command instead. It prompts for the last two MAC octets (from the local network register) and the IPv4 address with prefix, reads the full MAC directly from the guest, and refuses to proceed if there is not exactly one matching adapter. It downloads a fresh copy of the repair script.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/globql/vm-setup-temp/main/repair/net.sh -o /tmp/n.sh && read -rp "Last two MAC octets (xx:xx): " s && read -rp "Private IPv4/prefix: " cidr && if [[ $s =~ ^[0-9a-fA-F]{2}:[0-9a-fA-F]{2}$ ]]; then mac=$(grep -hi -- "${s}$" /sys/class/net/*/address); if [[ $mac =~ ^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$ ]]; then sudo bash /tmp/n.sh "$mac" "$cidr"; else echo "STOP: expected exactly one matching adapter"; fi; else echo "STOP: invalid MAC suffix"; fi
+```
+
+Enter only the values provided by your operator when prompted. Production identifiers are deliberately omitted from this public repository.
+
+If it stops again, report the error and the output of:
+
+```bash
+ip -br link
+ip -br -4 address
+nmcli device status
+```
