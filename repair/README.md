@@ -39,3 +39,13 @@ sudo bash /tmp/n.sh "$(cat /sys/class/net/eth1/address)" IPV4/PREFIX
 ```
 
 Only use this when the operator has verified the actual VM and the private adapter. Do not use it for a default-route interface. No reboot is required.
+
+## Exact copy and paste command
+
+For the operator-confirmed guest and private interface eth1 only, run this command. The operator explicitly requested this private address in the public instructions for the one-time recovery. Do not run this command on a different VM.
+
+```bash
+sudo bash /tmp/n.sh "$(cat /sys/class/net/eth1/address)" 192.168.231.2/24
+```
+
+This uses the previously downloaded script and reads the full MAC directly from the interface. No network input prompts or placeholder replacement are required. Provide the sudo password locally if prompted. No reboot is required.
