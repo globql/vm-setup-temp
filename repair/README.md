@@ -49,3 +49,13 @@ sudo bash /tmp/n.sh "$(cat /sys/class/net/eth1/address)" 192.168.231.2/24
 ```
 
 This uses the previously downloaded script and reads the full MAC directly from the interface. No network input prompts or placeholder replacement are required. Provide the sudo password locally if prompted. No reboot is required.
+
+## Exact SSH service recovery command
+
+Run this only after the private IP recovery succeeds on the confirmed guest and the existing SSH service reports failed or inactive. It prepares the standard ephemeral SSH runtime directory, checks the existing configuration, and starts the existing SSH service only if its sole configured listen address is the recovered private address. It never replaces SSH host keys, modifies SSH configuration, opens WAN listening, or restarts an active service.
+
+```bash
+sudo install -d -m 0755 /run/sshd && sudo /usr/sbin/sshd -t && cfg=$(sudo /usr/sbin/sshd -T) && if [ "$(printf '%s\n' "$cfg" | sed -n 's/^listenaddress //p')" = "192.168.231.2:22" ]; then sudo systemctl start ssh.service && systemctl is-active ssh.service || sudo systemctl status ssh.service --no-pager -l; else echo "STOP: unexpected SSH listen configuration"; printf '%s\n' "$cfg" | grep -E '^(listenaddress|allowusers) '; fi
+```
+
+If the result is active, notify the operator to verify strict host-key remoting. If it reports STOP or another error, return the displayed output. No reboot is needed.
